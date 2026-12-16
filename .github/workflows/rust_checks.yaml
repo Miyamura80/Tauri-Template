@@ -45,16 +45,13 @@ jobs:
         with:
           toolchain: stable
           components: clippy
-      - name: Cache system apt packages
-        uses: awalsh128/cache-apt-pkgs-action@553a35bb8ebd9fcabcb1c9451aa4c98e1b4ca8a9 # v1.6.3
-        with:
-          packages: >
-            libgtk-3-dev
-            libwebkit2gtk-4.1-dev
-            libappindicator3-dev
-            librsvg2-dev
-            patchelf
-          version: 1.0
+      # Plain apt-get, as in build_verification.yaml: cache-apt-pkgs-action's
+      # restored cache was missing the glib/gio/gobject .pc files, so the
+      # glib-sys build script failed under pkg-config.
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
       - name: Rust Cache
         uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
